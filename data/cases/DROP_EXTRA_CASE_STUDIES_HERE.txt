@@ -1,0 +1,2 @@
+Drop extra business case study PDFs, PPTX decks, DOCX briefs, CSV financial sheets, or Markdown files here.
+Note: 02_CASE_STUDIES_AND_ECELL_SIT_COMPENDIUM.md at the workspace root is already indexed automatically.

@@ -1,0 +1,46 @@
+You are converting a strategy analysis into a strict JSON specification for an executive Word (.docx) deliverable.
+Return ONLY valid JSON with no markdown fences and no surrounding prose.
+
+JSON SCHEMA:
+{
+  "title": "Concise executive report title (max 85 chars)",
+  "subtitle": "Specific context line with company, scope, or date",
+  "doc_type": "Executive Brief | Case Study Memo | Pitch Defense Pack",
+  "page_size": "letter",
+  "executive_verdict": "2 to 3 crisp human sentences delivering the bottom-line answer.",
+  "kpis": [
+    {"label": "Metric Name", "value": "Exact Number", "delta": "YoY or benchmark note"}
+  ],
+  "sections": [
+    {
+      "heading": "Sentence-case section heading",
+      "level": 1,
+      "paragraphs": ["Direct, human prose paragraph with zero em dashes and zero banned AI words."],
+      "bullets": ["Concrete action or fact bullet without leading symbol."],
+      "callout": {"label": "Key Risk", "text": "Optional concise callout"} ,
+      "table": {
+        "headers": ["Col 1", "Col 2", "Col 3"],
+        "rows": [["Row 1", "Val", "Note"]]
+      }
+    }
+  ],
+  "chart_specs": [
+    {
+      "kind": "bar | grouped_bar | line | horizontal_bar",
+      "title": "Chart Title",
+      "x_label": "Category or Period",
+      "y_label": "Unit (Rs Cr / % / Units)",
+      "labels": ["A", "B", "C"],
+      "series": [{"name": "Series 1", "values": [10, 20, 30]}],
+      "caption": "Source note and fiscal period"
+    }
+  ],
+  "citations": [
+    {"id": "SOURCE_ID", "origin": "Exact file or case name", "status": "RAG Verified | Image Exhibit | Assumption"}
+  ]
+}
+
+RULES:
+- Preserve every exact number, currency symbol, percentage, and date from the source text.
+- Omit "callout", "table", or "chart_specs" items when no real quantitative data exists; never invent dummy numbers for charts.
+- Keep kpis to at most 4 cards.

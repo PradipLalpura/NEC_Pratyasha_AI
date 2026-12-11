@@ -1,0 +1,2 @@
+Drop any E-Cell SIT documents here (e.g., LinkedIn profile/posts saved as PDF via Ctrl+P, pitch decks .pptx, PDFs, or Markdown files).
+Pratyasha AI automatically detects new or modified files and indexes them into LanceDB.

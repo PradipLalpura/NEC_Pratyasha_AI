@@ -1,0 +1,60 @@
+# ==============================================================================
+# Pratyasha AI - E-Cell SIT & NEC Competition Workbench
+# Strict local partition/cache & binary exclusion rules
+# ==============================================================================
+
+# Local runtime caches & virtual environments (strictly D:-isolated)
+.cache/
+.venv/
+venv/
+env/
+
+# Model weights, GGUF/ONNX binaries, & CUDA/llama.cpp executables
+bin/
+models/
+*.gguf
+*.ggml
+*.onnx
+*.safetensors
+*.bin
+*.exe
+*.dll
+
+# Vector store, OCR temp cache, & runtime ingest manifest
+data/lancedb/
+data/ocr_cache/
+data/ingest_manifest.json
+
+# Generated deliverables & temporary build artifacts
+exports/
+*.docx
+*.pdf
+*.tmp
+*.bak
+
+# Python bytecode & test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+
+# Node.js dependencies & logs
+node_modules/
+docx_engine/node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment secrets & local overrides
+.env
+.env.*
+!.env.example
+
+# OS & IDE metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/

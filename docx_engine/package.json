@@ -1,0 +1,10 @@
+{
+  "name": "pratyasha-docx-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Executive OOXML .docx builder for Pratyasha AI using dolanmiu/docx",
+  "dependencies": {
+    "docx": "^9.5.1"
+  }
+}

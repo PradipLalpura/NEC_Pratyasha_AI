@@ -1,0 +1,4 @@
+# Optional heavy layout parser (pulls PyTorch ~2-6 GB).
+# Only install if PyMuPDF4LLM + MarkItDown + VLM OCR fallback is insufficient:
+#   uv pip install --python .venv\Scripts\python.exe -r requirements-docling.txt
+docling>=2.15.0

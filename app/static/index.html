@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pratyasha AI | E-Cell SIT &amp; NEC Strategy Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Top Command Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">P</div>
+      <div>
+        <div class="brand-title">PRATYASHA AI</div>
+        <div class="brand-sub">E-Cell SIT · NEC Competition Workbench</div>
+      </div>
+    </div>
+
+    <div class="telemetry-strip">
+      <div class="pill" id="pill-vram" title="Free / Total GPU VRAM">VRAM: probing...</div>
+      <div class="pill" id="pill-ram" title="Available System RAM">RAM: probing...</div>
+      <div class="pill" id="pill-rag" title="Indexed LanceDB Chunks">RAG: indexing...</div>
+      <button class="pill pill-status" id="btn-llm-status" type="button" title="Click for local runtime setup instructions">
+        <span class="dot"></span>
+        <span id="llm-status-label">LLM: probing...</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Runtime Setup Banner (auto-hidden when llama-server or Ollama is live) -->
+  <div class="setup-banner hidden" id="setup-banner">
+    <div class="setup-banner-text">
+      <strong>Local LLM Runtime Not Active:</strong>
+      RAG Instant Search, Anti-Slop Auditing, and DOCX Export work offline right now.
+      To enable GPU chat &amp; vision inference, run:
+      <code>powershell -ExecutionPolicy Bypass -File scripts\download_assets.ps1</code>
+      then relaunch <code>start.bat</code>.
+    </div>
+    <button class="btn-ghost-sm" id="btn-dismiss-banner" type="button">Dismiss</button>
+  </div>
+
+  <!-- Three-Column Workbench Shell -->
+  <main class="shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <section class="panel-section">
+        <div class="section-label">Knowledge Scope</div>
+        <div class="chip-grid" id="scope-chips">
+          <button class="chip active" data-scope="all" type="button">All Corpus</button>
+          <button class="chip" data-scope="ecell" type="button">E-Cell SIT</button>
+          <button class="chip" data-scope="indian_case" type="button">Indian Cases</button>
+          <button class="chip" data-scope="global_case" type="button">Global Cases</button>
+          <button class="chip" data-scope="user_upload" type="button">Uploads</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Competition Playbooks</div>
+        <div class="playbook-list" id="playbook-list">
+          <button class="pb-btn active" data-pb="sprint_qa" data-mode="sprint" type="button">
+            <span class="pb-title">Sprint Q&amp;A</span>
+            <span class="pb-desc">Fast facts &amp; peer tables</span>
+          </button>
+          <button class="pb-btn" data-pb="deep_case" data-mode="deep" type="button">
+            <span class="pb-title">Deep Case Analysis</span>
+            <span class="pb-desc">Unit economics &amp; strategy</span>
+          </button>
+          <button class="pb-btn" data-pb="unseen_sprint" data-mode="deep" type="button">
+            <span class="pb-title">15-Min Unseen Sprint</span>
+            <span class="pb-desc">MECE + Bear/Base/Bull</span>
+          </button>
+          <button class="pb-btn" data-pb="eureka_pitch" data-mode="deep" type="button">
+            <span class="pb-title">Eureka! Pitch Stress-Test</span>
+            <span class="pb-desc">SIT rubric &amp; BOM audit</span>
+          </button>
+          <button class="pb-btn" data-pb="judge_simulator" data-mode="sprint" type="button">
+            <span class="pb-title">Judge Q&amp;A Simulator</span>
+            <span class="pb-desc">Top 5 attacks + rebuttals</span>
+          </button>
+          <button class="pb-btn" data-pb="humanizer" data-mode="sprint" type="button">
+            <span class="pb-title">Prose Humanizer</span>
+            <span class="pb-desc">Anti-slop rewrite, lock numbers</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Ingest Exhibits &amp; LinkedIn PDFs</div>
+        <div class="dropzone" id="upload-dropzone">
+          <input type="file" id="upload-input" accept=".pdf,.pptx,.docx,.xlsx,.csv,.md,.txt,.html" hidden />
+          <div class="dz-title">Drop PDF, PPTX, DOCX, or MD</div>
+          <div class="dz-sub">Canva PDFs auto-queue OCR fallback</div>
+        </div>
+        <div class="upload-controls">
+          <select id="upload-target" aria-label="Target folder">
+            <option value="cases">Case Bank (data/cases)</option>
+            <option value="ecell">E-Cell SIT (data/ecell)</option>
+          </select>
+          <button class="btn-secondary" id="btn-reindex" type="button">Re-Index</button>
+        </div>
+        <div class="upload-status" id="upload-status"></div>
+      </section>
+    </aside>
+
+    <!-- Center Chat & Multimodal Command Stream -->
+    <section class="workspace">
+      <div class="workspace-bar">
+        <div class="mode-switch" role="group" aria-label="Inference mode">
+          <button class="mode-btn active" data-mode="sprint" type="button">Sprint (Fast · Think Off)</button>
+          <button class="mode-btn" data-mode="deep" type="button">Deep Case (Reasoning On)</button>
+        </div>
+        <div class="bar-actions">
+          <select id="backend-select" class="select-compact" aria-label="LLM backend">
+            <option value="auto">Backend: Auto</option>
+            <option value="llama_cpp">llama-server (8081)</option>
+            <option value="ollama">Ollama (11434)</option>
+          </select>
+          <button class="btn-ghost-sm" id="btn-clear-chat" type="button">New Session</button>
+        </div>
+      </div>
+
+      <div class="chat-feed" id="chat-feed">
+        <div class="welcome-card" id="welcome-card">
+          <h1>Grounded Strategy &amp; E-Cell SIT Intelligence</h1>
+          <p>
+            Indexed locally with LanceDB hybrid search and Nomic v1.5 ONNX embeddings.
+            Paste screenshots, charts, or pitch slides directly with <code>Ctrl+V</code>,
+            query verified FY25–FY26 numbers, or export boardroom Word briefs in under 2 seconds.
+          </p>
+          <div class="starter-grid">
+            <button class="starter-btn" data-pb="sprint_qa" data-prompt="Compare Blinkit, Zepto, and Swiggy Instamart FY26 revenue, net profit/loss, and dark-store count in a concise table." type="button">
+              <span class="starter-kicker">Quick Commerce</span>
+              <span class="starter-q">Compare Blinkit, Zepto &amp; Instamart FY26 financials and dark stores</span>
+            </button>
+            <button class="starter-btn" data-pb="sprint_qa" data-prompt="List E-Cell SIT's NEC 2023 national rank, Think Fusion 2024 exact date and budget, and all three Eureka! 2026 winning startups with their funding asks." type="button">
+              <span class="starter-kicker">E-Cell SIT Archive</span>
+              <span class="starter-q">NEC 2023 rank, Think Fusion 2024 budget &amp; Eureka! 2026 winners</span>
+            </button>
+            <button class="starter-btn" data-pb="unseen_sprint" data-prompt="Unseen Case: A Surat textile SME wants to launch an AI-powered B2B yarn quality inspection SaaS + camera kit with ₹30L seed capital. Run the 15-minute sprint." type="button">
+              <span class="starter-kicker">15-Min Unseen Sprint</span>
+              <span class="starter-q">Solve a fresh B2B Gujarat SME hardware+SaaS case with ₹30L seed</span>
+            </button>
+            <button class="starter-btn" data-pb="judge_simulator" data-prompt="Simulate the 5 toughest questions Mr. Dhiren Parekh and Prof. Akshay Kansara would ask Team Falcon (Autonomous Farming Robot) at Eureka! 2026." type="button">
+              <span class="starter-kicker">Judge Q&amp;A Drill</span>
+              <span class="starter-q">Top 5 jury attacks + rebuttals for Team Falcon's ₹60K agri-rover</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form class="composer" id="chat-form">
+        <div class="image-preview hidden" id="image-preview">
+          <img id="image-thumb" alt="Attached exhibit preview" />
+          <div class="image-meta">
+            <span id="image-name">exhibit.png</span>
+            <button type="button" class="btn-ghost-sm" id="btn-remove-image">Remove</button>
+          </div>
+        </div>
+        <div class="composer-row">
+          <label class="icon-btn" title="Attach chart, slide, or table image">
+            <input type="file" id="image-input" accept="image/*" hidden />
+            IMG
+          </label>
+          <textarea
+            id="prompt-input"
+            rows="2"
+            placeholder="Ask a case question, paste a chart image (Ctrl+V), or drop an unseen prompt..."
+          ></textarea>
+          <button class="btn-primary" id="btn-send" type="submit">Run</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Drawer: Instant RAG Lookup, DOCX Studio & Anti-Slop Auditor -->
+    <aside class="drawer">
+      <div class="drawer-tabs">
+        <button class="tab-btn active" data-tab="rag" type="button">RAG Lookup</button>
+        <button class="tab-btn" data-tab="docx" type="button">DOCX Studio</button>
+        <button class="tab-btn" data-tab="audit" type="button">Audit</button>
+      </div>
+
+      <!-- Tab 1: Zero-LLM Instant Lookup + Chunk Inspector -->
+      <div class="tab-pane active" id="pane-rag">
+        <div class="pane-head">
+          <div class="pane-title">Instant Hybrid Search (&lt;100 ms)</div>
+          <div class="pane-sub">Bypasses GPU — searches LanceDB + MiniLM directly</div>
+        </div>
+        <form class="inline-search" id="rag-search-form">
+          <input type="text" id="rag-query-input" placeholder="Ctrl+K: Search Skillbridge, ₹5,905, Ather..." />
+          <button class="btn-secondary" type="submit">Find</button>
+        </form>
+        <div id="rag-results" class="rag-results">
+          <div class="empty-hint">Click any citation chip or run an instant keyword/semantic lookup above.</div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Executive DOCX Studio -->
+      <div class="tab-pane" id="pane-docx">
+        <div class="pane-head">
+          <div class="pane-title">Executive DOCX Builder</div>
+          <div class="pane-sub">Node dolanmiu/docx + 300 DPI Charts + OOXML Validator</div>
+        </div>
+        <div class="form-stack">
+          <label class="field">
+            <span>Report Title</span>
+            <input type="text" id="docx-title" value="NEC Competition Strategy Brief" />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Format</span>
+              <select id="docx-type">
+                <option value="Executive Brief">Executive Brief</option>
+                <option value="Case Study Memo">Case Study Memo</option>
+                <option value="Pitch Defense Pack">Pitch Defense Pack</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Page Size</span>
+              <select id="docx-page">
+                <option value="letter">US Letter</option>
+                <option value="a4">A4</option>
+              </select>
+            </label>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="docx-llm-plan" checked />
+            <span>Auto-plan KPI cards &amp; matplotlib charts (uses LLM if online)</span>
+          </label>
+          <label class="field">
+            <span>Source Markdown Content</span>
+            <textarea id="docx-content" rows="7" placeholder="Click 'Export DOCX' on any reply or paste Markdown here..."></textarea>
+          </label>
+          <button class="btn-primary full-w" id="btn-generate-docx" type="button">Generate Executive .docx</button>
+          <div id="docx-status" class="status-box"></div>
+        </div>
+        <div class="section-label mt-16">Recent Exports</div>
+        <div id="exports-list" class="exports-list"></div>
+      </div>
+
+      <!-- Tab 3: Standalone Anti-Slop Auditor -->
+      <div class="tab-pane" id="pane-audit">
+        <div class="pane-head">
+          <div class="pane-title">Anti-AI-Slop &amp; Fact Auditor</div>
+          <div class="pane-sub">Scores 0–100 (Pristine &le; 20) &amp; verifies Indian ₹/Cr numbers</div>
+        </div>
+        <div class="form-stack">
+          <label class="field">
+            <span>Draft Text to Audit</span>
+            <textarea id="audit-text" rows="6" placeholder="Paste any pitch or case answer to scan for AI tells..."></textarea>
+          </label>
+          <label class="field">
+            <span>Baseline Source Text (Optional Fact-Diff)</span>
+            <textarea id="audit-baseline" rows="4" placeholder="Paste original numbers/facts to confirm none were dropped..."></textarea>
+          </label>
+          <button class="btn-secondary full-w" id="btn-run-audit" type="button">Run Instant Audit (&lt;15 ms)</button>
+          <div id="audit-output" class="audit-output"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
